@@ -14726,7 +14726,7 @@ Error generating stack: ` + i.message + `
       });
     };
     const ready = count > 0 && (service === "dinein" ? table.trim().length > 0 : true) && (service === "delivery" ? area.length > 0 && address.trim().length > 3 && !outsideCairo : true);
-    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", { ref, className: "bk-sheet", "aria-labelledby": "bk-sheet-title", onClose, onClick: (event) => {
+    return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", { ref, className: "bk-root bk-sheet", "aria-labelledby": "bk-sheet-title", onClose, onClick: (event) => {
       if (event.target === ref.current) onClose();
     }, children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "bk-sheet-inner", children: [
       /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "bk-sheet-head", children: [
