@@ -14229,6 +14229,13 @@ Error generating stack: ` + i.message + `
     }
   });
 
+  // page-kit:react-router-dom
+  var require_react_router_dom = __commonJS({
+    "page-kit:react-router-dom"(exports, module) {
+      module.exports = (init_kit(), __toCommonJS(kit_exports)).ReactRouterDom;
+    }
+  });
+
   // page-kit:react
   var require_react = __commonJS({
     "page-kit:react"(exports, module) {
@@ -14245,12 +14252,13 @@ Error generating stack: ` + i.message + `
 
   // src/main.tsx
   var import_client = __toESM(require_client());
-
-  // page-kit:@instinct/files
-  var { BarChart, Bullets, Button, ButtonLink, Callout, Caption, ChoiceRow, CloseButton, Closing, CompareColumns, CopyButton, DataTable, DotChart, Drawer, DsButton, DsIconButton, Facts, Figure, FileButton, FileCard, FileGround, FileRouter, Group, Header, Heading, ImageFrame, KeySentence, LineChart, Link, List, LiveRegion, NavLink, NumberedList, Paragraph, PhotoCard, PhotoCards, PhotoViewer, Photos, ProductCard, ProductCarousel, ProductDetail, ProductGrid, ProductImage, ProductModal, ProductTable, ProductTile, RangeChart, RecommendationCard, RecommendationGrid, Reveal, Route, Routes, Row, Rows, Rule, Slider, Sparklines, StackedBar, StripArrows, Table, Text, TextField, TextLink, Wordmark, liveListEdits, liveTarget, productBadge, stripTakeoverEvents, useFileContext, useLiveDetail, useLiveItem, useLiveItems, useLiveValue, useLocalState, useLocation, useNavigate, useWakeAgent } = (init_kit(), __toCommonJS(kit_exports)).Files;
+  var import_react_router_dom = __toESM(require_react_router_dom());
 
   // src/App.tsx
   var import_react5 = __toESM(require_react());
+
+  // page-kit:@instinct/files
+  var { BarChart, Bullets, Button, ButtonLink, Callout, Caption, ChoiceRow, CloseButton, Closing, CompareColumns, CopyButton, DataTable, DotChart, Drawer, DsButton, DsIconButton, Facts, Figure, FileButton, FileCard, FileGround, FileRouter, Group, Header, Heading, ImageFrame, KeySentence, LineChart, Link, List, LiveRegion, NavLink, NumberedList, Paragraph, PhotoCard, PhotoCards, PhotoViewer, Photos, ProductCard, ProductCarousel, ProductDetail, ProductGrid, ProductImage, ProductModal, ProductTable, ProductTile, RangeChart, RecommendationCard, RecommendationGrid, Reveal, Route, Routes, Row, Rows, Rule, Slider, Sparklines, StackedBar, StripArrows, Table, Text, TextField, TextLink, Wordmark, liveListEdits, liveTarget, productBadge, stripTakeoverEvents, useFileContext, useLiveDetail, useLiveItem, useLiveItems, useLiveValue, useLocalState, useLocation, useNavigate, useWakeAgent } = (init_kit(), __toCommonJS(kit_exports)).Files;
 
   // src/photos/hero.jpg
   var hero_default = "./assets/RPMFSG6S.jpg";
@@ -14654,8 +14662,8 @@ Error generating stack: ` + i.message + `
       return [];
     });
   }
-  var cartSubtotal = (entries) => entries.reduce((sum, entry) => sum + entry.price * entry.qty, 0);
-  var cartCount = (entries) => entries.reduce((sum, entry) => sum + entry.qty, 0);
+  var cartSubtotal = (entries) => entries.reduce((sum, entry2) => sum + entry2.price * entry2.qty, 0);
+  var cartCount = (entries) => entries.reduce((sum, entry2) => sum + entry2.qty, 0);
   function orderMessage(entries, service, table, notes, area, address) {
     const lines = ["*\u0637\u0644\u0628 \u062C\u062F\u064A\u062F \u2014 \u0628\u0644\u0643\u0648\u0646\u0629*"];
     const kind = service === "dinein" ? "\u062A\u0646\u0627\u0648\u0644 \u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645" : service === "pickup" ? "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639" : "\u062A\u0648\u0635\u064A\u0644";
@@ -14668,8 +14676,8 @@ Error generating stack: ` + i.message + `
       lines.push(`\u0627\u0644\u0639\u0646\u0648\u0627\u0646: ${address.trim() || "\u2014"}`);
     }
     lines.push("\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014");
-    entries.forEach((entry) => {
-      lines.push(`\u2022 ${entry.qty} \xD7 ${entry.name} \u2014 ${money(entry.price * entry.qty)}`);
+    entries.forEach((entry2) => {
+      lines.push(`\u2022 ${entry2.qty} \xD7 ${entry2.name} \u2014 ${money(entry2.price * entry2.qty)}`);
     });
     lines.push("\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014");
     const subtotal = cartSubtotal(entries);
@@ -14714,7 +14722,7 @@ Error generating stack: ` + i.message + `
         delivery_fee: fee,
         total: subtotal + fee,
         notes: notes.trim() || null,
-        lines: entries.map((entry) => ({ item_id: entry.isOffer ? null : entry.id, name: entry.name, unit_price: entry.price, quantity: entry.qty }))
+        lines: entries.map((entry2) => ({ item_id: entry2.isOffer ? null : entry2.id, name: entry2.name, unit_price: entry2.price, quantity: entry2.qty }))
       });
     };
     const ready = count > 0 && (service === "dinein" ? table.trim().length > 0 : true) && (service === "delivery" ? area.length > 0 && address.trim().length > 3 && !outsideCairo : true);
@@ -14767,21 +14775,21 @@ Error generating stack: ` + i.message + `
           onBrowse();
         }, children: "\u0631\u0648\u062D \u0644\u0644\u0645\u0646\u064A\u0648" })
       ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "bk-lines", children: entries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "bk-line", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "bk-lines", children: entries.map((entry2) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "bk-line", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "bk-line-main", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-name", children: entry.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-price", children: money(entry.price * entry.qty) })
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-name", children: entry2.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-price", children: money(entry2.price * entry2.qty) })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "bk-line-ctl", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0642\u0644\u0644 ${entry.name}`, onClick: () => onQty(entry.id, entry.qty - 1), children: "\u2212" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-qty", "aria-live": "polite", children: entry.qty }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0632\u0648\u062F ${entry.name}`, onClick: () => onQty(entry.id, entry.qty + 1), children: "+" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0642\u0644\u0644 ${entry2.name}`, onClick: () => onQty(entry2.id, entry2.qty - 1), children: "\u2212" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-qty", "aria-live": "polite", children: entry2.qty }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0632\u0648\u062F ${entry2.name}`, onClick: () => onQty(entry2.id, entry2.qty + 1), children: "+" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "bk-unit", children: [
-              money(entry.price),
+              money(entry2.price),
               " \u0644\u0644\u062D\u0628\u0629"
             ] })
           ] })
-        ] }, entry.id)) }),
+        ] }, entry2.id)) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "bk-field", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0644\u0644\u0645\u0637\u0628\u062E (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { value: notes, onChange: (event) => setNotes(event.target.value), rows: 2, placeholder: "\u0645\u062B\u0627\u0644: \u0628\u062F\u0648\u0646 \u0634\u0637\u0629\u060C \u0627\u0644\u0637\u0644\u0628 \u064A\u0633\u062A\u0644\u0645 \u0639\u0644\u0649 \u0645\u0631\u062A\u064A\u0646" })
@@ -15291,7 +15299,6 @@ Error generating stack: ` + i.message + `
             "\u0628\u0644\u0643\u0648\u0646\u0629 \u2014 \u0643\u0627\u0641\u064A\u0647 \u0648 \u0645\u0637\u0639\u0645 \u0645\u0635\u0631\u064A. ",
             SHOP.address
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { className: "bk-admin-link", to: "/admin", children: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0637\u0639\u0645" }),
           /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u0645\u0648\u0642\u0639 \u062F\u0647 \u0646\u0645\u0648\u0630\u062C \u062A\u062C\u0631\u064A\u0628\u064A \u0644\u0635\u0641\u062D\u0629 \u0645\u0646\u064A\u0648 \u0648 \u0623\u0648\u0631\u062F\u0631\u0627\u062A \u0644\u0645\u0637\u0639\u0645 \u0645\u0635\u0631\u064A. \u0627\u0644\u0623\u0637\u0628\u0627\u0642 \u0648 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u062D\u0642\u064A\u0642\u064A\u0629 \u0627\u0644\u0637\u0627\u0628\u0639\u060C \u0648 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646 \u0648 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u062A\u062A\u063A\u064A\u0631 \u0641\u064A \u0633\u0637\u0631 \u0648\u0627\u062D\u062F." })
         ] })
       ] }),
@@ -15324,7 +15331,10 @@ Error generating stack: ` + i.message + `
 
   // src/main.tsx
   var import_jsx_runtime5 = __toESM(require_jsx_runtime());
-  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime5.jsx)(FileRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(App, {}) }));
+  var entry = window.location.pathname + window.location.search + window.location.hash;
+  (0, import_client.createRoot)(document.getElementById("root")).render(
+    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_react_router_dom.MemoryRouter, { initialEntries: [entry], children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(App, {}) })
+  );
 })();
 /*! Bundled license information:
 
