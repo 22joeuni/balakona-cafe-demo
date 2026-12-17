@@ -118,7 +118,7 @@ export function CartSheet(props: Props) {
         && (service === 'delivery' ? (area.length > 0 && address.trim().length > 3 && !outsideCairo) : true);
 
     return (
-        <dialog ref={ref} className="bk-sheet" aria-labelledby="bk-sheet-title" onClose={onClose} onClick={(event) => {
+        <dialog ref={ref} className="bk-root bk-sheet" aria-labelledby="bk-sheet-title" onClose={onClose} onClick={(event) => {
             if (event.target === ref.current) onClose();
         }}>
             <div className="bk-sheet-inner">

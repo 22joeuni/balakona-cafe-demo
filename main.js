@@ -14255,7 +14255,7 @@ Error generating stack: ` + i.message + `
   var import_react_router_dom = __toESM(require_react_router_dom());
 
   // src/App.tsx
-  var import_react5 = __toESM(require_react());
+  var import_react6 = __toESM(require_react());
 
   // page-kit:@instinct/files
   var { BarChart, Bullets, Button, ButtonLink, Callout, Caption, ChoiceRow, CloseButton, Closing, CompareColumns, CopyButton, DataTable, DotChart, Drawer, DsButton, DsIconButton, Facts, Figure, FileButton, FileCard, FileGround, FileRouter, Group, Header, Heading, ImageFrame, KeySentence, LineChart, Link, List, LiveRegion, NavLink, NumberedList, Paragraph, PhotoCard, PhotoCards, PhotoViewer, Photos, ProductCard, ProductCarousel, ProductDetail, ProductGrid, ProductImage, ProductModal, ProductTable, ProductTile, RangeChart, RecommendationCard, RecommendationGrid, Reveal, Route, Routes, Row, Rows, Rule, Slider, Sparklines, StackedBar, StripArrows, Table, Text, TextField, TextLink, Wordmark, liveListEdits, liveTarget, productBadge, stripTakeoverEvents, useFileContext, useLiveDetail, useLiveItem, useLiveItems, useLiveValue, useLocalState, useLocation, useNavigate, useWakeAgent } = (init_kit(), __toCommonJS(kit_exports)).Files;
@@ -14650,6 +14650,23 @@ Error generating stack: ` + i.message + `
       return false;
     }
   }
+  async function signIn(email, password) {
+    const response = await fetch(`${SUPA.url.replace(/\/$/, "")}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: SUPA.key, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const body = await response.json().catch(() => null);
+    if (!response.ok || !body?.access_token) {
+      throw new Error(body?.error_description || body?.msg || "\u0627\u0644\u0627\u064A\u0645\u064A\u0644 \u0623\u0648 \u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F \u0645\u0634 \u0645\u0638\u0628\u0648\u0637");
+    }
+    return { token: body.access_token, email };
+  }
+  var listOrders = (token) => call(rest("orders", { select: "*,order_items(name,quantity,unit_price)", order: "created_at.desc", limit: "60" }), { headers: headers(token) });
+  var setOrderStatus = (token, id2, status) => call(rest("orders", { id: `eq.${id2}` }), { method: "PATCH", headers: headers(token, { Prefer: "return=minimal" }), body: JSON.stringify({ status }) });
+  var listReservations = (token) => call(rest("reservations", { select: "*", order: "day.desc,time.desc", limit: "60" }), { headers: headers(token) });
+  var setReservationStatus = (token, id2, status) => call(rest("reservations", { id: `eq.${id2}` }), { method: "PATCH", headers: headers(token, { Prefer: "return=minimal" }), body: JSON.stringify({ status }) });
+  var updateItem = (token, id2, patch) => call(rest("menu_items", { id: `eq.${id2}` }), { method: "PATCH", headers: headers(token, { Prefer: "return=minimal" }), body: JSON.stringify(patch) });
 
   // src/Cart.tsx
   var import_jsx_runtime = __toESM(require_jsx_runtime());
@@ -14662,8 +14679,8 @@ Error generating stack: ` + i.message + `
       return [];
     });
   }
-  var cartSubtotal = (entries) => entries.reduce((sum, entry2) => sum + entry2.price * entry2.qty, 0);
-  var cartCount = (entries) => entries.reduce((sum, entry2) => sum + entry2.qty, 0);
+  var cartSubtotal = (entries) => entries.reduce((sum, entry) => sum + entry.price * entry.qty, 0);
+  var cartCount = (entries) => entries.reduce((sum, entry) => sum + entry.qty, 0);
   function orderMessage(entries, service, table, notes, area, address) {
     const lines = ["*\u0637\u0644\u0628 \u062C\u062F\u064A\u062F \u2014 \u0628\u0644\u0643\u0648\u0646\u0629*"];
     const kind = service === "dinein" ? "\u062A\u0646\u0627\u0648\u0644 \u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645" : service === "pickup" ? "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639" : "\u062A\u0648\u0635\u064A\u0644";
@@ -14676,8 +14693,8 @@ Error generating stack: ` + i.message + `
       lines.push(`\u0627\u0644\u0639\u0646\u0648\u0627\u0646: ${address.trim() || "\u2014"}`);
     }
     lines.push("\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014");
-    entries.forEach((entry2) => {
-      lines.push(`\u2022 ${entry2.qty} \xD7 ${entry2.name} \u2014 ${money(entry2.price * entry2.qty)}`);
+    entries.forEach((entry) => {
+      lines.push(`\u2022 ${entry.qty} \xD7 ${entry.name} \u2014 ${money(entry.price * entry.qty)}`);
     });
     lines.push("\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014");
     const subtotal = cartSubtotal(entries);
@@ -14722,7 +14739,7 @@ Error generating stack: ` + i.message + `
         delivery_fee: fee,
         total: subtotal + fee,
         notes: notes.trim() || null,
-        lines: entries.map((entry2) => ({ item_id: entry2.isOffer ? null : entry2.id, name: entry2.name, unit_price: entry2.price, quantity: entry2.qty }))
+        lines: entries.map((entry) => ({ item_id: entry.isOffer ? null : entry.id, name: entry.name, unit_price: entry.price, quantity: entry.qty }))
       });
     };
     const ready = count > 0 && (service === "dinein" ? table.trim().length > 0 : true) && (service === "delivery" ? area.length > 0 && address.trim().length > 3 && !outsideCairo : true);
@@ -14775,21 +14792,21 @@ Error generating stack: ` + i.message + `
           onBrowse();
         }, children: "\u0631\u0648\u062D \u0644\u0644\u0645\u0646\u064A\u0648" })
       ] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "bk-lines", children: entries.map((entry2) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "bk-line", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { className: "bk-lines", children: entries.map((entry) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { className: "bk-line", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "bk-line-main", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-name", children: entry2.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-price", children: money(entry2.price * entry2.qty) })
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-name", children: entry.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-line-price", children: money(entry.price * entry.qty) })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { className: "bk-line-ctl", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0642\u0644\u0644 ${entry2.name}`, onClick: () => onQty(entry2.id, entry2.qty - 1), children: "\u2212" }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-qty", "aria-live": "polite", children: entry2.qty }),
-            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0632\u0648\u062F ${entry2.name}`, onClick: () => onQty(entry2.id, entry2.qty + 1), children: "+" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0642\u0644\u0644 ${entry.name}`, onClick: () => onQty(entry.id, entry.qty - 1), children: "\u2212" }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "bk-qty", "aria-live": "polite", children: entry.qty }),
+            /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", { type: "button", className: "bk-step", "aria-label": `\u0632\u0648\u062F ${entry.name}`, onClick: () => onQty(entry.id, entry.qty + 1), children: "+" }),
             /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { className: "bk-unit", children: [
-              money(entry2.price),
+              money(entry.price),
               " \u0644\u0644\u062D\u0628\u0629"
             ] })
           ] })
-        ] }, entry2.id)) }),
+        ] }, entry.id)) }),
         /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { className: "bk-field", children: [
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0644\u0644\u0645\u0637\u0628\u062E (\u0627\u062E\u062A\u064A\u0627\u0631\u064A)" }),
           /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { value: notes, onChange: (event) => setNotes(event.target.value), rows: 2, placeholder: "\u0645\u062B\u0627\u0644: \u0628\u062F\u0648\u0646 \u0634\u0637\u0629\u060C \u0627\u0644\u0637\u0644\u0628 \u064A\u0633\u062A\u0644\u0645 \u0639\u0644\u0649 \u0645\u0631\u062A\u064A\u0646" })
@@ -15131,8 +15148,250 @@ Error generating stack: ` + i.message + `
     ] });
   }
 
-  // src/App.tsx
+  // src/Admin.tsx
+  var import_react5 = __toESM(require_react());
   var import_jsx_runtime4 = __toESM(require_jsx_runtime());
+  var ORDER_STATUS = [
+    { value: "new", label: "\u062C\u062F\u064A\u062F" },
+    { value: "preparing", label: "\u0628\u064A\u062A\u062C\u0647\u0632" },
+    { value: "done", label: "\u062E\u0644\u0635" },
+    { value: "cancelled", label: "\u0645\u0644\u063A\u064A" }
+  ];
+  var RES_STATUS = [
+    { value: "new", label: "\u062C\u062F\u064A\u062F" },
+    { value: "confirmed", label: "\u0645\u062A\u0623\u0643\u062F" },
+    { value: "seated", label: "\u0642\u0627\u0639\u062F" },
+    { value: "cancelled", label: "\u0645\u0644\u063A\u064A" }
+  ];
+  var typeLabel = (type) => type === "dinein" ? "\u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645" : type === "pickup" ? "\u0627\u0633\u062A\u0644\u0627\u0645" : "\u062A\u0648\u0635\u064A\u0644";
+  function when(iso) {
+    const date = new Date(iso);
+    return date.toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  }
+  function AdminPage() {
+    const [session, setSession] = (0, import_react5.useState)(null);
+    const [email, setEmail] = (0, import_react5.useState)("");
+    const [password, setPassword] = (0, import_react5.useState)("");
+    const [error, setError] = (0, import_react5.useState)("");
+    const [busy, setBusy] = (0, import_react5.useState)(false);
+    const [tab, setTab] = (0, import_react5.useState)("orders");
+    const [orders, setOrders] = (0, import_react5.useState)([]);
+    const [reservations, setReservations] = (0, import_react5.useState)([]);
+    const [note, setNote] = (0, import_react5.useState)("");
+    const menu = useMenu();
+    const refresh = (0, import_react5.useCallback)(async (current) => {
+      setBusy(true);
+      setError("");
+      try {
+        const [nextOrders, nextRes] = await Promise.all([listOrders(current.token), listReservations(current.token)]);
+        setOrders(nextOrders ?? []);
+        setReservations(nextRes ?? []);
+        setNote(`\u0622\u062E\u0631 \u062A\u062D\u062F\u064A\u062B ${(/* @__PURE__ */ new Date()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}`);
+      } catch (problem) {
+        setError(String(problem).slice(0, 160));
+      } finally {
+        setBusy(false);
+      }
+    }, []);
+    (0, import_react5.useEffect)(() => {
+      if (session) void refresh(session);
+    }, [session, refresh]);
+    if (!isConfigured()) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-root bk-admin", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-bar", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-kicker", children: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0637\u0639\u0645" }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { className: "bk-admin-title", children: "\u0645\u062D\u062A\u0627\u062C\u0629 \u0645\u0634\u0631\u0648\u0639 Supabase" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { className: "bk-btn bk-btn-outline bk-btn-sm", to: "/", children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u0645\u0648\u0642\u0639" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-setup", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { children: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0625\u062F\u0627\u0631\u0629 \u0628\u062A\u0634\u062A\u063A\u0644 \u0639\u0644\u0649 \u0645\u0634\u0631\u0648\u0639 Supabase \u062E\u0627\u0635 \u0628\u0627\u0644\u0645\u0637\u0639\u0645. \u0644\u062D\u062F \u0645\u0627 \u0627\u0644\u0645\u0634\u0631\u0648\u0639 \u064A\u062A\u0631\u0628\u0637\u060C \u0627\u0644\u0645\u0648\u0642\u0639 \u0634\u063A\u0627\u0644 \u0639\u0627\u062F\u064A \u0628\u0645\u0646\u064A\u0648 \u0645\u062F\u0645\u062C \u0645\u0639 \u0627\u0644\u0635\u0641\u062D\u0629 \u0648 \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0628\u062A\u0631\u0648\u062D \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u0633." }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("ol", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("li", { children: "\u0627\u0639\u0645\u0644 \u0645\u0634\u0631\u0648\u0639 \u062C\u062F\u064A\u062F \u0639\u0644\u0649 Supabase \u0648 \u0627\u0633\u062A\u0646\u0649 \u0627\u0644\u062F\u0627\u062A\u0627\u0628\u064A\u0632 \u062A\u062C\u0647\u0632." }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { children: [
+              "\u0627\u0641\u062A\u062D SQL Editor \u0648 \u0634\u063A\u0651\u0644 \u0645\u0644\u0641 ",
+              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("bdi", { dir: "ltr", children: "supabase/schema.sql" }),
+              " \u0627\u0644\u0644\u064A \u0641\u064A \u0645\u062C\u0644\u062F \u0627\u0644\u0645\u0634\u0631\u0648\u0639."
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("li", { children: "\u0645\u0646 Authentication \u2192 Users \u0627\u0639\u0645\u0644 \u0645\u0633\u062A\u062E\u062F\u0645 \u0644\u0644\u0643\u0627\u0634\u064A\u0631 \u0628\u0627\u0644\u0627\u064A\u0645\u064A\u0644 \u0648 \u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F\u060C \u0648 \u0628\u0639\u062F\u0647\u0627 \u0634\u063A\u0651\u0644 \u0627\u0644\u0633\u0637\u0631 \u0627\u0644\u0644\u064A \u0641\u064A \u0622\u062E\u0631 \u0645\u0644\u0641 \u0627\u0644\u0633\u0643\u064A\u0645\u0627 \u0639\u0634\u0627\u0646 \u062A\u0636\u064A\u0641\u0647 \u0643\u0645\u062D\u0631\u0631." }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("li", { children: "\u0627\u0628\u0639\u062A\u0644\u0646\u0627 Project URL \u0648 \u0627\u0644\u0640 publishable (anon) key." })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "bk-hint", children: [
+            "\u0628\u0639\u062F \u0643\u062F\u0647 \u0628\u0646\u062D\u0637 \u0627\u0644\u0627\u062A\u0646\u064A\u0646 \u0641\u064A ",
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("bdi", { dir: "ltr", children: "src/db.ts" }),
+            " \u0648 \u0646\u0636\u064A\u0641 \u0627\u0644\u062F\u0648\u0645\u064A\u0646 \u0641\u064A ",
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("bdi", { dir: "ltr", children: "file.json" }),
+            " \u062A\u062D\u062A origins\u060C \u0648 \u0627\u0644\u0635\u0641\u062D\u0629 \u0628\u062A\u0628\u062F\u0623 \u062A\u0642\u0631\u0627 \u0645\u0646 \u0627\u0644\u062F\u0627\u062A\u0627\u0628\u064A\u0632."
+          ] })
+        ] })
+      ] });
+    }
+    if (!session) {
+      return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-root bk-admin", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-bar", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-kicker", children: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0637\u0639\u0645" }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { className: "bk-admin-title", children: "\u062F\u062E\u0648\u0644 \u0627\u0644\u0641\u0631\u064A\u0642" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Link, { className: "bk-btn bk-btn-outline bk-btn-sm", to: "/", children: "\u0631\u062C\u0648\u0639 \u0644\u0644\u0645\u0648\u0642\u0639" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("form", { className: "bk-admin-login", onSubmit: (event) => {
+          event.preventDefault();
+          setBusy(true);
+          setError("");
+          signIn(email.trim(), password).then((next) => {
+            setSession(next);
+            setPassword("");
+          }).catch((problem) => setError(String(problem).slice(0, 160))).finally(() => setBusy(false));
+        }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "bk-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u0627\u0644\u0627\u064A\u0645\u064A\u0644" }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { value: email, onChange: (event) => setEmail(event.target.value), inputMode: "email", dir: "ltr", autoComplete: "username" })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "bk-field", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u0627\u0644\u0628\u0627\u0633\u0648\u0631\u062F" }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { type: "password", value: password, onChange: (event) => setPassword(event.target.value), dir: "ltr", autoComplete: "current-password" })
+          ] }),
+          error && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-warn", children: error }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "submit", className: "bk-btn bk-btn-primary", disabled: busy || !email || !password, children: busy ? "\u0628\u064A\u062F\u062E\u0644\u2026" : "\u062F\u062E\u0648\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u062F\u062E\u0648\u0644 \u0644\u0644\u0645\u062D\u0631\u0631\u064A\u0646 \u0628\u0633. \u0627\u0644\u0632\u0648\u0627\u0631 \u0645\u0634 \u0628\u064A\u0639\u0645\u0644\u0648\u0627 \u062D\u0633\u0627\u0628." })
+        ] })
+      ] });
+    }
+    const newOrders = orders.filter((order) => order.status === "new").length;
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-root bk-admin", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-bar", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-kicker", children: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0637\u0639\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { className: "bk-admin-title", children: "\u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0648 \u0627\u0644\u062D\u062C\u0648\u0632\u0627\u062A" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "bk-hint", children: [
+            note || "\u2014",
+            newOrders ? ` \xB7 ${newOrders} \u0637\u0644\u0628 \u062C\u062F\u064A\u062F` : ""
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-outline bk-btn-sm", onClick: () => void refresh(session), disabled: busy, children: busy ? "\u0628\u064A\u062D\u062F\u062B\u2026" : "\u062A\u062D\u062F\u064A\u062B" }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-quiet", onClick: () => setSession(null), children: "\u062E\u0631\u0648\u062C" })
+        ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-seg bk-seg-3 bk-admin-tabs", role: "tablist", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", role: "tab", "aria-selected": tab === "orders", className: `bk-seg-btn ${tab === "orders" ? "is-on" : ""}`, onClick: () => setTab("orders"), children: [
+          "\u0637\u0644\u0628\u0627\u062A (",
+          orders.length,
+          ")"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", role: "tab", "aria-selected": tab === "reservations", className: `bk-seg-btn ${tab === "reservations" ? "is-on" : ""}`, onClick: () => setTab("reservations"), children: [
+          "\u062D\u062C\u0648\u0632\u0627\u062A (",
+          reservations.length,
+          ")"
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", role: "tab", "aria-selected": tab === "menu", className: `bk-seg-btn ${tab === "menu" ? "is-on" : ""}`, onClick: () => setTab("menu"), children: "\u0627\u0644\u0645\u0646\u064A\u0648" })
+      ] }),
+      error && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-warn", children: error }),
+      tab === "orders" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-list", children: [
+        orders.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: "\u0645\u0641\u064A\u0634 \u0637\u0644\u0628\u0627\u062A \u0644\u0633\u0647. \u0627\u0644\u0637\u0644\u0628\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u062A\u0628\u0639\u062A \u0645\u0646 \u0627\u0644\u0645\u0648\u0642\u0639 \u0628\u062A\u0638\u0647\u0631 \u0647\u0646\u0627." }),
+        orders.map((order) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("article", { className: `bk-card is-${order.status}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: `bk-status is-${order.status}`, children: ORDER_STATUS.find((s) => s.value === order.status)?.label ?? order.status }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "bk-card-type", children: typeLabel(order.type) }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "bk-card-when", children: when(order.created_at) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "bk-card-where", children: [
+            order.type === "dinein" && `\u062A\u0631\u0627\u0628\u064A\u0632\u0629 ${order.table_number ?? "\u2014"}`,
+            order.type === "pickup" && "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639",
+            order.type === "delivery" && `${order.area ?? "\u2014"} \u2014 ${order.address ?? "\u2014"}`
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("ul", { className: "bk-card-lines", children: (order.order_items ?? []).map((line, index) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { children: [
+              line.quantity,
+              " \xD7 ",
+              line.name
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: money(line.unit_price * line.quantity) })
+          ] }, index)) }),
+          order.notes && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "bk-card-note", children: [
+            "\u0645\u0644\u0627\u062D\u0638\u0627\u062A: ",
+            order.notes
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-card-foot", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "bk-card-total", children: [
+              money(order.total),
+              order.delivery_fee ? ` (\u062A\u0648\u0635\u064A\u0644 ${order.delivery_fee})` : ""
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "bk-card-btns", children: ORDER_STATUS.filter((status) => status.value !== order.status).map((status) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-outline bk-btn-sm", onClick: () => {
+              setOrderStatus(session.token, order.id, status.value).then(() => setOrders((current) => current.map((row) => row.id === order.id ? { ...row, status: status.value } : row))).catch((problem) => setError(String(problem).slice(0, 160)));
+            }, children: status.label }, status.value)) })
+          ] })
+        ] }, order.id))
+      ] }),
+      tab === "reservations" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-list", children: [
+        reservations.length === 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: "\u0645\u0641\u064A\u0634 \u062D\u062C\u0648\u0632\u0627\u062A \u0644\u0633\u0647." }),
+        reservations.map((reservation) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("article", { className: `bk-card is-${reservation.status}`, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: `bk-status is-${reservation.status}`, children: RES_STATUS.find((s) => s.value === reservation.status)?.label ?? reservation.status }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "bk-card-type", children: [
+              reservation.day,
+              " \xB7 ",
+              reservation.time?.slice(0, 5)
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "bk-card-when", children: [
+              reservation.party_size,
+              " \u0623\u0641\u0631\u0627\u062F"
+            ] })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-card-where", children: reservation.name }),
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-card-foot", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("a", { className: "bk-btn bk-btn-outline bk-btn-sm", href: `tel:${reservation.phone.replace(/\s/g, "")}`, dir: "ltr", children: reservation.phone }),
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "bk-card-btns", children: RES_STATUS.filter((status) => status.value !== reservation.status).map((status) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-outline bk-btn-sm", onClick: () => {
+              setReservationStatus(session.token, reservation.id, status.value).then(() => setReservations((current) => current.map((row) => row.id === reservation.id ? { ...row, status: status.value } : row))).catch((problem) => setError(String(problem).slice(0, 160)));
+            }, children: status.label }, status.value)) })
+          ] })
+        ] }, reservation.id))
+      ] }),
+      tab === "menu" && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "bk-admin-list", children: CATEGORIES.map((category) => {
+        const items = menu.dishes.filter((dish) => dish.cat === category.id);
+        if (!items.length) return null;
+        return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-admin-group", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("h2", { className: "bk-admin-group-title", children: [
+            category.name,
+            " ",
+            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: items.length })
+          ] }),
+          items.map((dish) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(MenuRow, { dish, token: session.token, onError: setError }, dish.id))
+        ] }, category.id);
+      }) })
+    ] });
+  }
+  function MenuRow({ dish, token, onError }) {
+    const [name, setName] = (0, import_react5.useState)(dish.name);
+    const [desc, setDesc] = (0, import_react5.useState)(dish.desc);
+    const [price, setPrice] = (0, import_react5.useState)(String(dish.price));
+    const [available, setAvailable] = (0, import_react5.useState)(true);
+    const [saved, setSaved] = (0, import_react5.useState)("");
+    const dirty = name !== dish.name || desc !== dish.desc || Number(price) !== dish.price;
+    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: `bk-mrow ${available ? "" : "is-off"}`, children: [
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-mrow-top", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { className: "bk-mrow-name", value: name, onChange: (event) => setName(event.target.value), "aria-label": "\u0627\u0633\u0645 \u0627\u0644\u0635\u0646\u0641" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { className: "bk-mrow-price", value: price, onChange: (event) => setPrice(event.target.value.replace(/[^\d.]/g, "")), inputMode: "decimal", "aria-label": "\u0627\u0644\u0633\u0639\u0631", dir: "ltr" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: `bk-toggle ${available ? "is-on" : ""}`, "aria-pressed": available, onClick: () => {
+          const next = !available;
+          setAvailable(next);
+          updateItem(token, dish.id, { available: next }).catch((problem) => onError(String(problem).slice(0, 160)));
+        }, children: available ? "\u0645\u062A\u0627\u062D" : "\u0645\u0642\u0641\u0648\u0644" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("textarea", { className: "bk-mrow-desc", value: desc, onChange: (event) => setDesc(event.target.value), rows: 1, "aria-label": "\u0627\u0644\u0648\u0635\u0641" }),
+      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-mrow-foot", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-primary bk-btn-sm", disabled: !dirty, onClick: () => {
+          updateItem(token, dish.id, { name: name.trim(), description: desc.trim(), price: Number(price) }).then(() => setSaved("\u0627\u062A\u062D\u0641\u0638")).catch((problem) => onError(String(problem).slice(0, 160)));
+        }, children: "\u0627\u062D\u0641\u0638" }),
+        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "bk-hint", children: saved })
+      ] })
+    ] });
+  }
+
+  // src/App.tsx
+  var import_jsx_runtime5 = __toESM(require_jsx_runtime());
   function cairoClock() {
     const format = new Intl.DateTimeFormat("en-GB", {
       timeZone: "Africa/Cairo",
@@ -15153,19 +15412,19 @@ Error generating stack: ` + i.message + `
     return { isOpen, closesAt: friday ? "\u0662:\u0660\u0660 \u0635" : "\u0661:\u0660\u0660 \u0635", opensAt: friday ? "\u0669:\u0660\u0660 \u0635" : "\u0668:\u0660\u0660 \u0635" };
   }
   function PublicPage() {
-    const [items, setItems] = (0, import_react5.useState)([]);
-    const [open, setOpen] = (0, import_react5.useState)(false);
+    const [items, setItems] = (0, import_react6.useState)([]);
+    const [open, setOpen] = (0, import_react6.useState)(false);
     const [service, setService, serviceSaved] = useLocalState("bk.service.v2", "dinein");
     const [table, setTable, tableSaved] = useLocalState("bk.table.v2", "");
     const [area, setArea, areaSaved] = useLocalState("bk.area.v1", "");
     const [address, setAddress, addressSaved] = useLocalState("bk.address.v1", "");
-    const [fromQr, setFromQr] = (0, import_react5.useState)(false);
-    const [clock, setClock] = (0, import_react5.useState)(cairoClock);
-    (0, import_react5.useEffect)(() => {
+    const [fromQr, setFromQr] = (0, import_react6.useState)(false);
+    const [clock, setClock] = (0, import_react6.useState)(cairoClock);
+    (0, import_react6.useEffect)(() => {
       const timer = window.setInterval(() => setClock(cairoClock()), 6e4);
       return () => window.clearInterval(timer);
     }, []);
-    (0, import_react5.useEffect)(() => {
+    (0, import_react6.useEffect)(() => {
       if (!tableSaved.ready) return;
       const param = new URLSearchParams(window.location.search).get("table");
       if (!param) return;
@@ -15175,22 +15434,22 @@ Error generating stack: ` + i.message + `
       if (value !== table) setTable(value);
       setFromQr(true);
     }, [tableSaved.ready, serviceSaved.ready]);
-    const entries = (0, import_react5.useMemo)(() => resolveCart(items), [items]);
+    const entries = (0, import_react6.useMemo)(() => resolveCart(items), [items]);
     const count = cartCount(entries);
     const subtotal = cartSubtotal(entries);
     const fee = service === "delivery" ? deliveryFee(area) : 0;
     const total = subtotal + fee;
-    const outsideCairo = (0, import_react5.useMemo)(() => OUTSIDE_CAIRO.some((place) => address.includes(place)), [address]);
+    const outsideCairo = (0, import_react6.useMemo)(() => OUTSIDE_CAIRO.some((place) => address.includes(place)), [address]);
     const areaName = AREAS.find((item) => item.id === area)?.name ?? "";
-    const qtyOf = (0, import_react5.useCallback)((id2) => items.find((item) => item.id === id2)?.qty ?? 0, [items]);
-    const add = (0, import_react5.useCallback)((id2) => {
+    const qtyOf = (0, import_react6.useCallback)((id2) => items.find((item) => item.id === id2)?.qty ?? 0, [items]);
+    const add = (0, import_react6.useCallback)((id2) => {
       setItems((current) => {
         const found = current.find((item) => item.id === id2);
         if (found) return current.map((item) => item.id === id2 ? { ...item, qty: item.qty + 1 } : item);
         return [...current, { id: id2, qty: 1 }];
       });
     }, []);
-    const setQty = (0, import_react5.useCallback)((id2, qty) => {
+    const setQty = (0, import_react6.useCallback)((id2, qty) => {
       setItems((current) => qty <= 0 ? current.filter((item) => item.id !== id2) : current.map((item) => item.id === id2 ? { ...item, qty } : item));
     }, []);
     const scrollTo = (id2) => {
@@ -15198,111 +15457,112 @@ Error generating stack: ` + i.message + `
       if (node) node.scrollIntoView({ behavior: "smooth", block: "start" });
     };
     const serviceLabel = service === "dinein" ? table ? `\u062A\u0631\u0627\u0628\u064A\u0632\u0629 ${table}` : "\u062A\u0646\u0627\u0648\u0644 \u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645" : service === "pickup" ? "\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0641\u0631\u0639" : areaName ? `\u062A\u0648\u0635\u064A\u0644 \xB7 ${areaName}` : "\u062A\u0648\u0635\u064A\u0644 \u0641\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629";
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)(import_jsx_runtime4.Fragment, { children: [
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-root", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("header", { className: "bk-hero", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("picture", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("source", { media: "(min-width: 768px)", srcSet: photos.heroWide }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("img", { className: "bk-hero-img", src: photos.hero, alt: "\u0637\u0628\u0642 \u0643\u0634\u0631\u064A \u0628\u0644\u062F\u064A \u0639\u0644\u0649 \u062A\u0631\u0627\u0628\u064A\u0632\u0629 \u062E\u0634\u0628 \u0648 \u062D\u0648\u0627\u0644\u064A\u0647 \u0623\u0637\u0628\u0627\u0642 \u0635\u063A\u064A\u0631\u0629" })
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-root", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("header", { className: "bk-hero", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("picture", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("source", { media: "(min-width: 768px)", srcSet: photos.heroWide }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("img", { className: "bk-hero-img", src: photos.hero, alt: "\u0637\u0628\u0642 \u0643\u0634\u0631\u064A \u0628\u0644\u062F\u064A \u0639\u0644\u0649 \u062A\u0631\u0627\u0628\u064A\u0632\u0629 \u062E\u0634\u0628 \u0648 \u062D\u0648\u0627\u0644\u064A\u0647 \u0623\u0637\u0628\u0627\u0642 \u0635\u063A\u064A\u0631\u0629" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "bk-hero-shade", "aria-hidden": "true" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-hero-top", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: `bk-open ${clock.isOpen ? "is-open" : "is-closed"}`, children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "bk-dot", "aria-hidden": "true" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "bk-hero-shade", "aria-hidden": "true" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-hero-top", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: `bk-open ${clock.isOpen ? "is-open" : "is-closed"}`, children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "bk-dot", "aria-hidden": "true" }),
               clock.isOpen ? `\u0645\u0641\u062A\u0648\u062D \u062F\u0644\u0648\u0642\u062A\u064A \xB7 \u064A\u0642\u0641\u0644 ${clock.closesAt}` : `\u0645\u0642\u0641\u0648\u0644 \xB7 \u064A\u0641\u062A\u062D ${clock.opensAt}`
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", className: "bk-cartpill", onClick: () => setOpen(true), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { type: "button", className: "bk-cartpill", onClick: () => setOpen(true), children: [
               "\u0627\u0644\u0633\u0644\u0629",
-              count > 0 && /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "bk-cartpill-n", children: count })
+              count > 0 && /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "bk-cartpill-n", children: count })
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-hero-text", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-latin", children: SHOP.latin }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("h1", { children: "\u0628\u0644\u0643\u0648\u0646\u0629" }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-tag", children: SHOP.tagline }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hero-addr", children: SHOP.address })
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-hero-text", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-latin", children: SHOP.latin }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h1", { children: "\u0628\u0644\u0643\u0648\u0646\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-tag", children: SHOP.tagline }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-hero-addr", children: SHOP.address })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-primary bk-actions-main", onClick: () => scrollTo("order"), children: "\u0627\u0637\u0644\u0628 \u0645\u0646 \u062A\u0631\u0627\u0628\u064A\u0632\u062A\u0643" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-outline", onClick: () => scrollTo("menu"), children: "\u0634\u0648\u0641 \u0627\u0644\u0645\u0646\u064A\u0648" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-outline", onClick: () => scrollTo("booking"), children: "\u0627\u062D\u062C\u0632 \u062A\u0631\u0627\u0628\u064A\u0632\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "bk-btn bk-btn-primary bk-actions-main", onClick: () => scrollTo("order"), children: "\u0627\u0637\u0644\u0628 \u0645\u0646 \u062A\u0631\u0627\u0628\u064A\u0632\u062A\u0643" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "bk-btn bk-btn-outline", onClick: () => scrollTo("menu"), children: "\u0634\u0648\u0641 \u0627\u0644\u0645\u0646\u064A\u0648" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "bk-btn bk-btn-outline", onClick: () => scrollTo("booking"), children: "\u0627\u062D\u062C\u0632 \u062A\u0631\u0627\u0628\u064A\u0632\u0629" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("section", { className: "bk-service", id: "order", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(SectionHead, { label: "\u0627\u0637\u0644\u0628 \u0645\u0646 \u0645\u0643\u0627\u0646\u0643", title: "\u0627\u0646\u062A \u0642\u0627\u0639\u062F \u0645\u0639\u0627\u0646\u0627\u060C \u0647\u062A\u064A\u062C\u064A \u062A\u0633\u062A\u0644\u0645\u060C \u0648\u0644\u0627 \u0646\u0648\u0635\u0644\u0643\u061F" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-service-body", children: [
-            fromQr && table && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "bk-qr-banner", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "bk-service", id: "order", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(SectionHead, { label: "\u0627\u0637\u0644\u0628 \u0645\u0646 \u0645\u0643\u0627\u0646\u0643", title: "\u0627\u0646\u062A \u0642\u0627\u0639\u062F \u0645\u0639\u0627\u0646\u0627\u060C \u0647\u062A\u064A\u062C\u064A \u062A\u0633\u062A\u0644\u0645\u060C \u0648\u0644\u0627 \u0646\u0648\u0635\u0644\u0643\u061F" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-service-body", children: [
+            fromQr && table && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { className: "bk-qr-banner", children: [
               "\u062C\u0627\u064A \u0645\u0646 \u0643\u0648\u062F \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0629 \u2014 \u0633\u062C\u0644\u0646\u0627 \u062A\u0631\u0627\u0628\u064A\u0632\u0629 ",
               table,
               " \u0648 \u0627\u0646\u062A \u0645\u0634 \u0645\u062D\u062A\u0627\u062C \u062A\u0643\u062A\u0628\u0647\u0627."
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-seg bk-seg-3", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0637\u0644\u0628", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: `bk-seg-btn ${service === "dinein" ? "is-on" : ""}`, "aria-pressed": service === "dinein", onClick: () => setService("dinein"), children: "\u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645" }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: `bk-seg-btn ${service === "pickup" ? "is-on" : ""}`, "aria-pressed": service === "pickup", onClick: () => setService("pickup"), children: "\u0627\u0633\u062A\u0644\u0627\u0645" }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: `bk-seg-btn ${service === "delivery" ? "is-on" : ""}`, "aria-pressed": service === "delivery", onClick: () => setService("delivery"), children: "\u062A\u0648\u0635\u064A\u0644" })
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-seg bk-seg-3", role: "group", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0637\u0644\u0628", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: `bk-seg-btn ${service === "dinein" ? "is-on" : ""}`, "aria-pressed": service === "dinein", onClick: () => setService("dinein"), children: "\u0641\u064A \u0627\u0644\u0645\u0637\u0639\u0645" }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: `bk-seg-btn ${service === "pickup" ? "is-on" : ""}`, "aria-pressed": service === "pickup", onClick: () => setService("pickup"), children: "\u0627\u0633\u062A\u0644\u0627\u0645" }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: `bk-seg-btn ${service === "delivery" ? "is-on" : ""}`, "aria-pressed": service === "delivery", onClick: () => setService("delivery"), children: "\u062A\u0648\u0635\u064A\u0644" })
             ] }),
-            service === "dinein" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-table", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "bk-field", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u0631\u0642\u0645 \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0629" }),
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { value: table, onChange: (event) => setTable(event.target.value.replace(/[^\d]/g, "").slice(0, 2)), inputMode: "numeric", placeholder: "\u0664", dir: "ltr" })
+            service === "dinein" && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-table", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "bk-field", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: "\u0631\u0642\u0645 \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0629" }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { value: table, onChange: (event) => setTable(event.target.value.replace(/[^\d]/g, "").slice(0, 2)), inputMode: "numeric", placeholder: "\u0664", dir: "ltr" })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "bk-chips is-grid", "aria-label": "\u0627\u062E\u062A\u064A\u0627\u0631 \u0633\u0631\u064A\u0639 \u0644\u0631\u0642\u0645 \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0629", children: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: `bk-chip ${table === String(n) ? "is-on" : ""}`, onClick: () => setTable(String(n)), children: n }, n)) }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u0631\u0642\u0645 \u0645\u0637\u0628\u0648\u0639 \u0639\u0644\u0649 \u0627\u0633\u062A\u0627\u0646\u062F \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0629. \u0644\u0648 \u0645\u0634 \u0644\u0627\u0642\u064A\u0647\u060C \u0646\u0627\u062F\u064A \u0639\u0644\u0649 \u0623\u064A \u062D\u062F \u0645\u0646 \u0627\u0644\u0641\u0631\u064A\u0642." })
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "bk-chips is-grid", "aria-label": "\u0627\u062E\u062A\u064A\u0627\u0631 \u0633\u0631\u064A\u0639 \u0644\u0631\u0642\u0645 \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0629", children: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: `bk-chip ${table === String(n) ? "is-on" : ""}`, onClick: () => setTable(String(n)), children: n }, n)) }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u0631\u0642\u0645 \u0645\u0637\u0628\u0648\u0639 \u0639\u0644\u0649 \u0627\u0633\u062A\u0627\u0646\u062F \u0627\u0644\u062A\u0631\u0627\u0628\u064A\u0632\u0629. \u0644\u0648 \u0645\u0634 \u0644\u0627\u0642\u064A\u0647\u060C \u0646\u0627\u062F\u064A \u0639\u0644\u0649 \u0623\u064A \u062D\u062F \u0645\u0646 \u0627\u0644\u0641\u0631\u064A\u0642." })
             ] }),
-            service === "pickup" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-pickup", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { children: "\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0643\u0627\u0634\u064A\u0631 \u0639\u0644\u0649 \u0669 \u0634\u0627\u0631\u0639 \u0634\u0631\u064A\u0641. \u0628\u0646\u062C\u0647\u0632 \u0627\u0644\u0623\u0648\u0631\u062F\u0631 \u0641\u064A \u0661\u0665\u2013\u0662\u0660 \u062F\u0642\u064A\u0642\u0629 \u0648 \u0628\u0646\u0643\u0644\u0645\u0643 \u0644\u0645\u0627 \u064A\u0628\u0642\u0649 \u062C\u0627\u0647\u0632." }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645\u060C \u0643\u0627\u0634 \u0623\u0648 \u0625\u0646\u0633\u062A\u0627\u0628\u0627\u064A." })
+            service === "pickup" && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-pickup", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { children: "\u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645 \u0645\u0646 \u0627\u0644\u0643\u0627\u0634\u064A\u0631 \u0639\u0644\u0649 \u0669 \u0634\u0627\u0631\u0639 \u0634\u0631\u064A\u0641. \u0628\u0646\u062C\u0647\u0632 \u0627\u0644\u0623\u0648\u0631\u062F\u0631 \u0641\u064A \u0661\u0665\u2013\u0662\u0660 \u062F\u0642\u064A\u0642\u0629 \u0648 \u0628\u0646\u0643\u0644\u0645\u0643 \u0644\u0645\u0627 \u064A\u0628\u0642\u0649 \u062C\u0627\u0647\u0632." }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u062F\u0641\u0639 \u0639\u0646\u062F \u0627\u0644\u0627\u0633\u062A\u0644\u0627\u0645\u060C \u0643\u0627\u0634 \u0623\u0648 \u0625\u0646\u0633\u062A\u0627\u0628\u0627\u064A." })
             ] }),
-            service === "delivery" && /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-delivery", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-delivery-note", children: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0641\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629 \u0628\u0633\u060C \u0648 \u0627\u0644\u0631\u0633\u0648\u0645 \u0628\u062A\u062A\u062D\u062F\u062F \u062D\u0633\u0628 \u0627\u0644\u0645\u0646\u0637\u0642\u0629." }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("div", { className: "bk-chips is-grid is-areas", children: AREAS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("button", { type: "button", className: `bk-area ${area === item.id ? "is-on" : ""}`, onClick: () => setArea(item.id), children: [
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: item.name }),
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("span", { className: "bk-area-fee", children: [
+            service === "delivery" && /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-delivery", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-delivery-note", children: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0641\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629 \u0628\u0633\u060C \u0648 \u0627\u0644\u0631\u0633\u0648\u0645 \u0628\u062A\u062A\u062D\u062F\u062F \u062D\u0633\u0628 \u0627\u0644\u0645\u0646\u0637\u0642\u0629." }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "bk-chips is-grid is-areas", children: AREAS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("button", { type: "button", className: `bk-area ${area === item.id ? "is-on" : ""}`, onClick: () => setArea(item.id), children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: item.name }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "bk-area-fee", children: [
                   item.fee,
                   " \u062C.\u0645"
                 ] })
               ] }, item.id)) }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("label", { className: "bk-field", children: [
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { children: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644" }),
-                /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("input", { value: address, onChange: (event) => setAddress(event.target.value.slice(0, 120)), placeholder: "\u0645\u062B\u0627\u0644: \u0661\u0662 \u0634\u0627\u0631\u0639 \u0637\u0644\u0639\u062A \u062D\u0631\u0628\u060C \u0627\u0644\u062F\u0648\u0631 \u0627\u0644\u062B\u0627\u0644\u062B\u060C \u0634\u0642\u0629 \u0665" })
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "bk-field", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: "\u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0628\u0627\u0644\u062A\u0641\u0635\u064A\u0644" }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { value: address, onChange: (event) => setAddress(event.target.value.slice(0, 120)), placeholder: "\u0645\u062B\u0627\u0644: \u0661\u0662 \u0634\u0627\u0631\u0639 \u0637\u0644\u0639\u062A \u062D\u0631\u0628\u060C \u0627\u0644\u062F\u0648\u0631 \u0627\u0644\u062B\u0627\u0644\u062B\u060C \u0634\u0642\u0629 \u0665" })
               ] }),
-              outsideCairo ? /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-warn", children: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0641\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629 \u0628\u0633. \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647 \u0628\u0631\u0629 \u0627\u0644\u0642\u0627\u0647\u0631\u0629\u060C \u0641\u0645\u0634 \u0647\u0646\u0642\u062F\u0631 \u0646\u0648\u0635\u0644\u0647. \u0644\u0648 \u0627\u0646\u062A \u0641\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629\u060C \u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0648 \u0627\u0644\u0634\u0627\u0631\u0639." }) : /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: area ? `\u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0644\u0640 ${areaName}: ${deliveryFee(area)} \u062C.\u0645` : "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0639\u0634\u0627\u0646 \u0646\u062D\u0633\u0628 \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644." })
+              outsideCairo ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-warn", children: "\u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0641\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629 \u0628\u0633. \u0627\u0644\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0644\u064A \u0643\u062A\u0628\u062A\u0647 \u0628\u0631\u0629 \u0627\u0644\u0642\u0627\u0647\u0631\u0629\u060C \u0641\u0645\u0634 \u0647\u0646\u0642\u062F\u0631 \u0646\u0648\u0635\u0644\u0647. \u0644\u0648 \u0627\u0646\u062A \u0641\u064A \u0627\u0644\u0642\u0627\u0647\u0631\u0629\u060C \u0627\u0643\u062A\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0648 \u0627\u0644\u0634\u0627\u0631\u0639." }) : /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-hint", children: area ? `\u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0644\u0640 ${areaName}: ${deliveryFee(area)} \u062C.\u0645` : "\u0627\u062E\u062A\u0627\u0631 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0639\u0634\u0627\u0646 \u0646\u062D\u0633\u0628 \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644." })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-service-foot", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-primary", onClick: () => setOpen(true), children: count > 0 ? `\u0631\u0627\u062C\u0639 \u0627\u0644\u0637\u0644\u0628 \xB7 ${money(total)}` : "\u0627\u0641\u062A\u062D \u0627\u0644\u0633\u0644\u0629" }),
-              /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("span", { className: "bk-hint", children: serviceLabel })
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-service-foot", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "bk-btn bk-btn-primary", onClick: () => setOpen(true), children: count > 0 ? `\u0631\u0627\u062C\u0639 \u0627\u0644\u0637\u0644\u0628 \xB7 ${money(total)}` : "\u0627\u0641\u062A\u062D \u0627\u0644\u0633\u0644\u0629" }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "bk-hint", children: serviceLabel })
             ] })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Popular, { onAdd: add, qtyOf }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Offers, { onAdd: add, qtyOf }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Menu, { onAdd: add, qtyOf }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { className: "bk-cartbar", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("div", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-cartbar-count", children: count > 0 ? `${count} \u0635\u0646\u0641 \xB7 ${money(total)}` : "\u0627\u0644\u0633\u0644\u0629 \u0641\u0627\u0636\u064A\u0629" }),
-            /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { className: "bk-hint", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Popular, { onAdd: add, qtyOf }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Offers, { onAdd: add, qtyOf }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Menu, { onAdd: add, qtyOf }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "bk-cartbar", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-cartbar-count", children: count > 0 ? `${count} \u0635\u0646\u0641 \xB7 ${money(total)}` : "\u0627\u0644\u0633\u0644\u0629 \u0641\u0627\u0636\u064A\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { className: "bk-hint", children: [
               serviceLabel,
               service === "delivery" && fee > 0 ? ` \xB7 \u0634\u0627\u0645\u0644 ${fee} \u062C.\u0645 \u062A\u0648\u0635\u064A\u0644` : ""
             ] })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("button", { type: "button", className: "bk-btn bk-btn-primary", onClick: () => setOpen(true), children: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0637\u0644\u0628" })
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { type: "button", className: "bk-btn bk-btn-primary", onClick: () => setOpen(true), children: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0637\u0644\u0628" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Booking, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(TableQr, { table, onPick: (value) => {
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Booking, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(TableQr, { table, onPick: (value) => {
           setTable(value);
           setService("dinein");
         } }),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Visit, {}),
-        /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("footer", { className: "bk-footer", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-latin", children: "BALKONA" }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsxs)("p", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Visit, {}),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("footer", { className: "bk-footer", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-latin", children: "BALKONA" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("p", { children: [
             "\u0628\u0644\u0643\u0648\u0646\u0629 \u2014 \u0643\u0627\u0641\u064A\u0647 \u0648 \u0645\u0637\u0639\u0645 \u0645\u0635\u0631\u064A. ",
             SHOP.address
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime4.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u0645\u0648\u0642\u0639 \u062F\u0647 \u0646\u0645\u0648\u0630\u062C \u062A\u062C\u0631\u064A\u0628\u064A \u0644\u0635\u0641\u062D\u0629 \u0645\u0646\u064A\u0648 \u0648 \u0623\u0648\u0631\u062F\u0631\u0627\u062A \u0644\u0645\u0637\u0639\u0645 \u0645\u0635\u0631\u064A. \u0627\u0644\u0623\u0637\u0628\u0627\u0642 \u0648 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u062D\u0642\u064A\u0642\u064A\u0629 \u0627\u0644\u0637\u0627\u0628\u0639\u060C \u0648 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646 \u0648 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u062A\u062A\u063A\u064A\u0631 \u0641\u064A \u0633\u0637\u0631 \u0648\u0627\u062D\u062F." })
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Link, { className: "bk-admin-link", to: "/admin", children: "\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0637\u0639\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "bk-hint", children: "\u0627\u0644\u0645\u0648\u0642\u0639 \u062F\u0647 \u0646\u0645\u0648\u0630\u062C \u062A\u062C\u0631\u064A\u0628\u064A \u0644\u0635\u0641\u062D\u0629 \u0645\u0646\u064A\u0648 \u0648 \u0623\u0648\u0631\u062F\u0631\u0627\u062A \u0644\u0645\u0637\u0639\u0645 \u0645\u0635\u0631\u064A. \u0627\u0644\u0623\u0637\u0628\u0627\u0642 \u0648 \u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u062D\u0642\u064A\u0642\u064A\u0629 \u0627\u0644\u0637\u0627\u0628\u0639\u060C \u0648 \u0623\u0631\u0642\u0627\u0645 \u0627\u0644\u062A\u0644\u064A\u0641\u0648\u0646 \u0648 \u0627\u0644\u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u062A\u062A\u063A\u064A\u0631 \u0641\u064A \u0633\u0637\u0631 \u0648\u0627\u062D\u062F." })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
         CartSheet,
         {
           open,
@@ -15322,18 +15582,20 @@ Error generating stack: ` + i.message + `
           onBrowse: () => scrollTo("menu")
         }
       ),
-      /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(Closing, { children: "\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0628\u0627\u0644\u062C\u0646\u064A\u0647 \u0627\u0644\u0645\u0635\u0631\u064A \u0648 \u0634\u0627\u0645\u0644\u0629 \u0627\u0644\u0636\u0631\u064A\u0628\u0629. \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0628\u062A\u062A\u062D\u062F\u062F \u062D\u0633\u0628 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0648 \u0628\u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A \u0642\u0628\u0644 \u0627\u0644\u0625\u0631\u0633\u0627\u0644. \u0627\u0644\u0623\u0648\u0631\u062F\u0631 \u0648 \u0627\u0644\u062D\u062C\u0632 \u0628\u064A\u062A\u0628\u0639\u062A\u0648\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628 \u0627\u0644\u0645\u0637\u0639\u0645 \u0648 \u0645\u0634 \u0628\u064A\u062A\u062F\u0641\u0639\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629." })
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Closing, { children: "\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0628\u0627\u0644\u062C\u0646\u064A\u0647 \u0627\u0644\u0645\u0635\u0631\u064A \u0648 \u0634\u0627\u0645\u0644\u0629 \u0627\u0644\u0636\u0631\u064A\u0628\u0629. \u0631\u0633\u0648\u0645 \u0627\u0644\u062A\u0648\u0635\u064A\u0644 \u0628\u062A\u062A\u062D\u062F\u062F \u062D\u0633\u0628 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0648 \u0628\u062A\u0638\u0647\u0631 \u0641\u064A \u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A \u0642\u0628\u0644 \u0627\u0644\u0625\u0631\u0633\u0627\u0644. \u0627\u0644\u0623\u0648\u0631\u062F\u0631 \u0648 \u0627\u0644\u062D\u062C\u0632 \u0628\u064A\u062A\u0628\u0639\u062A\u0648\u0627 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628 \u0627\u0644\u0645\u0637\u0639\u0645 \u0648 \u0645\u0634 \u0628\u064A\u062A\u062F\u0641\u0639\u0648\u0627 \u0639\u0644\u0649 \u0627\u0644\u0635\u0641\u062D\u0629." })
     ] });
   }
   function App() {
-    return /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(FileCard, { lang: "ar", dir: "rtl", children: /* @__PURE__ */ (0, import_jsx_runtime4.jsx)(PublicPage, {}) });
+    return /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(FileCard, { lang: "ar", dir: "rtl", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(Routes, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Route, { path: "/", element: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(PublicPage, {}) }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Route, { path: "/admin", element: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(AdminPage, {}) })
+    ] }) });
   }
 
   // src/main.tsx
-  var import_jsx_runtime5 = __toESM(require_jsx_runtime());
-  var entry = window.location.pathname + window.location.search + window.location.hash;
+  var import_jsx_runtime6 = __toESM(require_jsx_runtime());
   (0, import_client.createRoot)(document.getElementById("root")).render(
-    /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(import_react_router_dom.MemoryRouter, { initialEntries: [entry], children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(App, {}) })
+    /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(import_react_router_dom.HashRouter, { children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(App, {}) })
   );
 })();
 /*! Bundled license information:
